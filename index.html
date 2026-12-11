@@ -150,18 +150,31 @@ Observed flags: reading speed; private browser; shared ip; same device.</code></
 <span><span class="co"># or, with remotes</span></span>
 <span><span class="co"># install.packages("remotes")</span></span>
 <span><span class="fu">remotes</span><span class="fu">::</span><span class="fu">install_github</span><span class="op">(</span><span class="st">"pmpk20/surveyQC"</span><span class="op">)</span></span></code></pre></div>
+<p>Loading the package with <code><a href="https://github.com/pmpk20/surveyQC" class="external-link">library(surveyQC)</a></code> prints:</p>
+<pre class="text"><code>  surveyQC 0.4.3   response checks
+  [ ][x][ ][ ]  (+) keep
+  [x][x][x][x]  (?) review
+  [ ][ ][ ][x]  (x) remove
+
+Transparent Quality Checks for Online Survey Data
+Docs: https://pmpk20.github.io/surveyQC/
+
+Please cite: King P (2026). surveyQC: Transparent Quality Checks for
+Online Survey Data. R package version 0.4.3,
+https://github.com/pmpk20/surveyQC.
+Use citation("surveyQC") for BibTeX.</code></pre>
 <p>surveyQC depends on <code>data.table</code>, <code>tibble</code>, <code>cli</code>, <code>careless</code> and <code>survey</code>. Optional extras: - <code>surveyBurden</code> reads Qualtrics survey files (<code>.qsf</code>); - <code>qualtRics</code> reads Qualtrics exports; - <code>readxl</code> reads Excel exports; - <code>lutz</code> gives each respondent’s time zone from their coordinates.</p>
 </div>
 <div class="section level2">
 <h2 id="quick-start-with-a-qualtrics-survey">Quick start with a Qualtrics survey<a class="anchor" aria-label="anchor" href="#quick-start-with-a-qualtrics-survey"></a>
 </h2>
 <p>Two calls. <code><a href="reference/qc_setup.html">qc_setup()</a></code> reads the export and the survey file and <strong>proposes</strong> which questions are attitude grids, which are open text and which columns hold timings, device and fraud scores. It prints that proposal for you to check. <code><a href="reference/qc_report.html">qc_report()</a></code> runs the checks and writes the report.</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">cfg</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/qc_setup.html">qc_setup</a></span><span class="op">(</span><span class="st">"export.csv"</span>, qsf <span class="op">=</span> <span class="st">"survey.qsf"</span>, source <span class="op">=</span> <span class="st">"panel"</span><span class="op">)</span></span>
 <span><span class="va">report</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/qc_report.html">qc_report</a></span><span class="op">(</span><span class="va">cfg</span>, <span class="st">"qc-report"</span><span class="op">)</span></span></code></pre></div>
 <p>Read the printed proposal before running the report. It tells you, for example, that a frequency grid was left out of the straightlining check, or that a free-text “Other, please specify” field was not treated as open text. Anything it got wrong you can correct with <code>grids =</code>, <code>open_text =</code>, <code>reversed =</code> or <code>columns =</code>.</p>
 <p>To add a location check, give the study area:</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">report</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/qc_report.html">qc_report</a></span><span class="op">(</span><span class="va">cfg</span>, <span class="st">"qc-report"</span>,</span>
 <span>  identity <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>bounding_box <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>latitude_min <span class="op">=</span> <span class="fl">49.9</span>, latitude_max <span class="op">=</span> <span class="fl">60.9</span>,</span>
 <span>                                   longitude_min <span class="op">=</span> <span class="op">-</span><span class="fl">8.6</span>, longitude_max <span class="op">=</span> <span class="fl">1.8</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
@@ -170,7 +183,7 @@ Observed flags: reading speed; private browser; shared ip; same device.</code></
 <h2 id="surveys-from-other-platforms">Surveys from other platforms<a class="anchor" aria-label="anchor" href="#surveys-from-other-platforms"></a>
 </h2>
 <p>Any CSV, RDS or Excel export works. Tell surveyQC which columns hold the respondent ID, duration and so on, and give a numeric coding for any text answer scale.</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">cfg</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/qc_setup.html">qc_setup</a></span><span class="op">(</span><span class="st">"panel.csv"</span>,</span>
 <span>                columns <span class="op">=</span> <span class="fu"><a href="reference/qc_columns.html">qc_columns</a></span><span class="op">(</span>respondent_id <span class="op">=</span> <span class="st">"case_id"</span>, duration_seconds <span class="op">=</span> <span class="st">"duration"</span><span class="op">)</span>,</span>
 <span>                labels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>Low <span class="op">=</span> <span class="fl">1</span>, Medium <span class="op">=</span> <span class="fl">2</span>, High <span class="op">=</span> <span class="fl">3</span><span class="op">)</span><span class="op">)</span></span>

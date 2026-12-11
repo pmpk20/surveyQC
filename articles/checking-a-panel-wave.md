@@ -7,9 +7,10 @@ library(surveyQC)
 ```
 
     ## 
-    ##                          .-- keep
-    ##   responses -- checks --+-- review     surveyQC 0.4.3
-    ##                          '-- remove
+    ##   surveyQC 0.4.3   response checks
+    ##   [ ][x][ ][ ]  (+) keep
+    ##   [x][x][x][x]  (?) review
+    ##   [ ][ ][ ][x]  (x) remove
     ## 
     ## Transparent Quality Checks for Online Survey Data
     ## Docs: https://pmpk20.github.io/surveyQC/
