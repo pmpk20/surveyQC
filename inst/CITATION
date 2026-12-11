@@ -1,0 +1,10 @@
+bibentry(
+  bibtype = "Manual",
+  title = "{surveyQC}: Transparent Quality Checks for Online Survey Data",
+  author = person("Peter", "King", comment = c(ORCID = "0000-0001-8550-466X")),
+  year = "2026",
+  note = paste("R package version", meta$Version),
+  url = "https://github.com/pmpk20/surveyQC",
+  textVersion = paste0("King, P. (2026). surveyQC: Transparent Quality Checks for Online Survey Data. R package version ",
+                       meta$Version, ". https://github.com/pmpk20/surveyQC")
+)

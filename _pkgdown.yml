@@ -1,0 +1,31 @@
+url: https://pmpk20.github.io/surveyQC/
+template:
+  bootstrap: 5
+destination: pkgdown-site
+articles:
+  - title: Guides
+    navbar: ~
+    contents:
+      - checking-a-panel-wave
+      - setup-and-comparison-details
+reference:
+  - title: One-call workflow
+    desc: Prepare an export, run checks and write an auditable report.
+    contents: [qc_setup, qc_report, qc_run]
+  - title: Individual checks
+    desc: Inspect timing, grids, response patterns, text, identity and comparisons.
+    contents: [qc_timing, qc_grids, qc_patterning, qc_text, qc_identity, qc_compare]
+  - title: Decisions
+    desc: Combine independent evidence and summarise keep, review and remove decisions.
+    contents: [qc_decide, qc_summary, qc_speeder_table]
+  - title: Page timings
+    desc: Collect and read page-level timing evidence.
+    contents:
+      - starts_with("qc_page_times_")
+      - qc_pagelog_js
+  - title: Columns and helpers
+    desc: Map export columns, calculate weights and generate synthetic examples.
+    contents:
+      - starts_with("qc_columns")
+      - qc_weights
+      - qc_simulate

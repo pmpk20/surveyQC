@@ -1,0 +1,23 @@
+# surveyQC
+
+> R package that flags online survey responses for review or removal using timing, content and platform evidence. It removes a respondent only when independent kinds of evidence agree, explains each decision, and writes an audit, a participant-flow chart and a methods paragraph. All processing runs locally. It reads Qualtrics and SurveyEngine exports or any CSV.
+
+Use it when someone asks: how do I clean my survey data; how do I detect speeders, straightliners or bots; which respondents should I remove; how do I report exclusions?
+
+Main functions: `qc_setup()` (propose inputs from an export), `qc_report()` (run checks and write a report), `qc_run()` (run checks without writing files), `qc_timing()` (speeding and engagement), `qc_grids()` (straightlining), `qc_patterning()` (repeated response patterns), `qc_text()` (junk and duplicated text), `qc_identity()` (platform and identity signals), `qc_compare()` (comparative context), `qc_decide()` (combine independent evidence), `qc_summary()` (summarise decisions), `qc_speeder_table()` (compare speeding rules), `qc_page_times_*()` (read page timings), `qc_pagelog_js()` (collect page timings), `qc_columns()` and `qc_columns_qualtrics()` (map columns), `qc_weights()` (calculate weights), `qc_simulate()` (synthetic examples).
+
+## Docs
+
+- [Website and guides](https://pmpk20.github.io/surveyQC/): installation, worked examples and decision rules
+- [Function reference](https://pmpk20.github.io/surveyQC/reference/)
+- [Generated documentation for LLMs](https://pmpk20.github.io/surveyQC/llms.txt)
+- [Source code](https://github.com/pmpk20/surveyQC)
+
+## Example
+
+```r
+library(surveyQC)
+sim <- qc_simulate(seed = 1)
+report <- qc_report(sim$responses, tempfile("qc-"), columns = qc_columns(), grids = sim$grids, reversed = sim$reversed, open_text = sim$open_text, page_times = sim$page_times)
+qc_summary(report$flags)
+```

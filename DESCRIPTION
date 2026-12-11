@@ -1,0 +1,24 @@
+Package: surveyQC
+Title: Transparent Quality Checks for Online Survey Data
+Version: 0.4.3
+Date: 2026-12-11
+Authors@R: person("Peter", "King", role = c("aut", "cre"), email = "p.king1@leeds.ac.uk",
+    comment = c(ORCID = "0000-0001-8550-466X"))
+Description: Flags online survey responses for review or removal using timing,
+    content and platform evidence, removing a respondent only when independent
+    kinds of evidence agree. Explains each decision and writes an audit,
+    a participant-flow chart and a methods paragraph. All processing is local.
+    Reads 'Qualtrics' and 'SurveyEngine' exports or any CSV. Implements checks
+    described by Leiner (2019) <doi:10.18148/srm/2019.v13i3.7403>,
+    Curran (2016) <doi:10.1016/j.jesp.2015.07.006> and
+    Meade and Craig (2012) <doi:10.1037/a0028085>.
+License: MIT + file LICENSE
+Language: en-GB
+Encoding: UTF-8
+Imports: data.table, tibble, cli, careless, survey
+Suggests: readxl, lutz, qualtRics, testthat (>= 3.0.0), surveyBurden, clipr, knitr, rmarkdown
+Config/testthat/edition: 3
+VignetteBuilder: knitr
+Config/roxygen2/version: 8.1.0
+URL: https://github.com/pmpk20/surveyQC, https://pmpk20.github.io/surveyQC/
+BugReports: https://github.com/pmpk20/surveyQC/issues

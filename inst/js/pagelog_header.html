@@ -1,0 +1,47 @@
+<!-- Licensed under the MIT License. -->
+<script>
+/* Survey page timer v2. PageLog entry per page submit:
+   seq:qids:secs:hidden:dir:clicks:changes:first
+   clicks  = clicks inside question bodies (answers, labels, sliders)
+   changes = answer change events (each radio pick / tick / dropdown / text edit committed)
+   first   = seconds from page ready to first click (blank if none) */
+(function () {
+  var t0 = Date.now(), hiddenMs = 0, hiddenAt = null, clicks = 0, changes = 0, firstAt = null, done = false;
+  document.addEventListener("visibilitychange", function () {
+    if (done) return;
+    if (document.hidden) { hiddenAt = Date.now(); }
+    else if (hiddenAt) { hiddenMs += Date.now() - hiddenAt; hiddenAt = null; }
+  });
+  document.addEventListener("click", function (ev) {
+    if (done) return;
+    if (ev.target && ev.target.closest && ev.target.closest(".QuestionBody")) {
+      clicks++;
+      if (firstAt === null) firstAt = Date.now();
+    }
+  }, true);
+  document.addEventListener("change", function (ev) {
+    if (done) return;
+    if (ev.target && ev.target.closest && ev.target.closest(".QuestionBody")) changes++;
+  }, true);
+  Qualtrics.SurveyEngine.addOnPageSubmit(function (type) {
+    try {
+      done = true;
+      var now = Date.now();
+      if (hiddenAt) { hiddenMs += now - hiddenAt; hiddenAt = null; }
+      var ids = [];
+      var qs = document.querySelectorAll(".QuestionOuter");
+      for (var i = 0; i < qs.length; i++) {
+        if (qs[i].id && qs[i].offsetParent !== null) ids.push(qs[i].id);
+      }
+      var log = Qualtrics.SurveyEngine.getEmbeddedData
+        ? (Qualtrics.SurveyEngine.getEmbeddedData("PageLog") || "")
+        : "${e://Field/PageLog}";
+      var seq = log ? log.split("|").filter(Boolean).length + 1 : 1;
+      var entry = [seq, ids.join("+"), ((now - t0) / 1000).toFixed(1),
+                   (hiddenMs / 1000).toFixed(1), type === "prev" ? "p" : "n",
+                   clicks, changes, firstAt === null ? "" : ((firstAt - t0) / 1000).toFixed(1)].join(":");
+      Qualtrics.SurveyEngine.setEmbeddedData("PageLog", log + entry + "|");
+    } catch (e) { /* never block the respondent */ }
+  });
+})();
+</script>

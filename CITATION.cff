@@ -1,0 +1,29 @@
+cff-version: 1.2.0
+message: "If you use surveyQC, please cite it as below."
+title: "surveyQC: Transparent Quality Checks for Online Survey Data"
+type: software
+authors:
+  - family-names: King
+    given-names: Peter
+    orcid: "https://orcid.org/0000-0001-8550-466X"
+    affiliation: "Institute for Transport Studies, University of Leeds"
+version: 0.4.3
+date-released: 2026-12-11
+license: MIT
+repository-code: "https://github.com/pmpk20/surveyQC"
+url: "https://github.com/pmpk20/surveyQC"
+abstract: >-
+  surveyQC checks online survey responses for speeding, straightlining,
+  junk or copied text, duplicate and automated participation and platform
+  fraud signals. It removes a respondent only when independent kinds of
+  evidence agree, explains every decision, and writes an audit, a
+  participant-flow chart and a methods paragraph. All processing runs locally.
+keywords:
+  - survey methodology
+  - data quality
+  - careless responding
+  - survey fraud
+  - online panels
+  - bot detection
+  - Qualtrics
+  - R

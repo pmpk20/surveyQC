@@ -1,0 +1,174 @@
+---
+title: "Checking a panel wave"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Checking a panel wave}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup}
+options(encoding = "UTF-8")
+library(surveyQC)
+sim <- qc_simulate(seed = 1)
+qc <- qc_run(sim$responses, columns = qc_columns(), grids = sim$grids,
+             reversed = sim$reversed, open_text = sim$open_text,
+             page_times = sim$page_times)
+qc$summary
+qc_speeder_table(qc)
+table(qc$flags$true_type, qc$flags$decision)
+qc_weights(rep(.7, nrow(sim$responses)))$summary
+```
+
+A single substantive signal sends a respondent to review; it does not remove them. The default decision combines timing,
+content and platform/identity families. Night starts and AI-style text contribute
+only alongside a non-weak signal in their own family. The weak evidence groups are same device, private browsing and device cluster.
+Shared IP, Qualtrics duplicate-respondent and ballot-box cookie combine into the
+single `flag_same_device`; their raw flags remain visible for reporting. Multiple
+same-device flags never corroborate one another. One weak group alone is inactive;
+two different groups count as one Platform/Identity signal. With a strong signal,
+weak groups count individually.
+Set `identity = list(duplicate_respondent_strong = TRUE)` to opt into treating
+Qualtrics duplicate-respondent as strong (upgrading its group without counting
+it twice). This setting is carried into decisions;
+when combining flags manually, pass it explicitly to `qc_decide()` if metadata
+has been discarded. Review the reasons and compare
+speeder rules before setting exclusion rules for your study. Threshold defaults
+follow the package build specification: configurable timing rules, Leiner (2019) relative
+speed, SurveyEngine engagement heuristics and Qualtrics fraud thresholds. These
+heuristics need validation for each population; synthetic recovery is not external
+validation.
+
+Column maps support other providers; missing columns disable their checks. Use
+`qc_columns(respondent_id = "id", duration_seconds = "elapsed")` to map inputs.
+Supply a `timing` argument list to `qc_run()` to change timing thresholds, `content`
+for text thresholds, `identity` for fraud and location thresholds, `patterning` for
+agreement thresholds, and `decision` for decision thresholds. Use `grid_options` for grid thresholds, or configure
+`qc_grids()` directly. Bounding boxes use named latitude_min,
+latitude_max, longitude_min and longitude_max bounds.
+
+## Timing every page in Qualtrics
+
+1. Declare an embedded-data field `PageLog` at the top of the Survey Flow.
+2. Paste `qc_pagelog_js()` into Look & Feel > General > Header (source view).
+3. Export the data and read it with `qc_page_times_pagelog()`.
+
+```{r pagelog}
+example <- data.frame(ResponseId = "synthetic", PageLog = "1:QID1:12:0:n:2:1:3")
+qc_page_times_pagelog(example)
+```
+
+The script records only times, clicks, answer changes, Back use and time with the
+tab hidden (no answers). A radio pick logs about two clicks, so count answers with
+`changes`. It depends on Qualtrics page classes `.QuestionOuter` and `.QuestionBody`;
+re-test after Qualtrics layout changes. Mention paradata in the privacy notice.
+
+`qc_page_times_qualtrics()` reads Timing question page-submit columns instead.
+Direct long tables require respondent_id, page and seconds, with optional words.
+With a QSF, `qc_run()` wraps `surveyBurden::parse_qsf()` and counts full question
+stems, choice labels and grid answer labels for question IDs joined by `+` in
+each page key. For single-choice lists of eight or more options, the count is
+the stem plus the selected option (list-adjusted rule); if the answer
+is unavailable, the median option length is used. These are static display
+counts, not a reconstruction of respondent-specific display logic or piped
+values. Supplied `page_times$words` takes precedence.
+
+
+## Choose grids before checking straightlining
+
+Use attitude/agreement grids only. Frequency, mode-satisfaction and "change since"
+items may legitimately have the same answer on every row. Choose relevant batteries on substantive grounds; a straightline is a signal to
+review, not proof of invalid answers.
+
+## Optional text and platform signals
+
+Unanswered, empty and whitespace-only text is excluded from junk, style and
+answer-length percentiles. Common filler replies are excluded from similarity,
+and duplicate comparisons require at least four normalised words by default
+(`content = list(duplicate_min_words = 4)`). Short praise is also excluded when it
+contains a complete normalised `praise_phrases` phrase and is at most four words
+longer. Use `content = list(praise_phrases = character())` to disable this rule.
+Longer substantive answers remain eligible. An answered junk string remains
+eligible for junk detection even if other questions were skipped.
+
+`Q_PrivateBrowserDetected` supplies private-browser flags. Device clusters require
+all four columns `MetaInfo_Resolution`, `MetaInfo_Operating System`,
+`MetaInfo_Browser`, `MetaInfo_Version`, a source and start time. Five completes
+sharing the fingerprint within a rolling 24-hour window are flagged; both limits
+are configurable in the `identity` argument list. Missing fields disable clustering.
+Shared devices, households and mobile networks are not proof of duplicate people.
+
+An optional offline IPv4 range table enables a strong hosting-IP signal. The
+package ships no table and never downloads one:
+
+```{r offline-ip}
+ranges <- data.frame(start = "192.0.2.0", end = "192.0.2.255", is_hosting = TRUE)
+qc_identity(sim$responses, asn_table = ranges)$flag_hosting_ip[1:5]
+# Or: qc_run(..., identity = list(asn_table = ranges))
+```
+
+Ranges are inclusive. IPv6 and invalid/unknown respondent addresses do not flag;
+invalid range tables are rejected. A hosting range wins if supplied ranges
+contradict each other. Table quality and freshness remain the user's responsibility.
+
+Relative speed uses visible page seconds (`seconds - hidden_seconds`) when hidden
+time is available and page medians within device. Negative active time is clamped
+to zero and excluded from this index; missing hidden time falls back to elapsed
+seconds. Reading speed and engagement retain elapsed time. Repeated visits sum
+before scoring. These choices can differ from other pipelines, so compare
+matching definitions before interpreting differences in flag rates.
+
+
+## Produce a local report
+
+A single reporting call uses exactly the same flags and decisions as `qc_run()`:
+
+```{r local-report}
+report <- qc_report(
+  sim$responses, output_dir = tempfile("panel-qc-"), columns = qc_columns(),
+  grids = sim$grids, reversed = sim$reversed, open_text = sim$open_text,
+  page_times = sim$page_times
+)
+report$weighting$status
+nrow(report$cleaned)
+report$flow[c("panel", "input", "keep", "review", "remove", "retained")]
+```
+
+This example is explicitly **unweighted**. No response model, population target
+or constant weight column is silently inferred. Supply existing weights or
+probabilities as an ID-keyed table in the `weighting` argument; all retained IDs
+must match. Use `sample_margins` and `population_margins` for optional calibration.
+Supplied weights are preserved unless calibrated; probability-derived weights use
+`qc_weights()` trimming and normalisation. Kish design effect and effective sample
+size are recorded. Calibration problems raise an error rather than a success claim.
+
+The local files include retained data, an all-respondent ledger, a one-page audit,
+a disposition-flow PDF, deterministic methods text, a software citation and
+policy/cutoff registers. The methods text is generated locally without an LLM;
+a companion citation is included only if the caller supplies it. Numeric settings
+and overlapping flag counts are filled from the actual run. The PDF source aliases
+are decoded in the local source key. The PDFs do not contain respondent IDs.
+
+Every input row occurs once in the private ledger, including keep cases, with
+respondent_id, source, decision, reasons and every flag column. The public audit
+shows remove and review by panel and contributing Timing, Content and
+Platform/Identity family combinations, with no collapsing. A separate per-flag
+table is labelled overlapping: a respondent can appear in several rows.
+The methods paragraph is at most 150 words and refers to threshold_register.csv.
+No ledger detail is dropped. The source/decision totals and every displayed group
+must reconcile. Raw diagnostic flags can be weak/inactive, so a reason string is
+not a count of independent evidence.
+
+The default review policy retains unresolved review cases with their flags; it
+does not call them adjudicated clean. `review_action = "exclude"` excludes them from
+the retained data while preserving their review decision in the ledger. The flow
+counts raw imported respondent rows: eligibility and completion are not inferred.
+
+For a permanent report choose a fresh local, non-synchronised output directory
+outside Git. Existing report artefacts are not overwritten. Retained data,
+ledger, detailed working registers and source key are private. Do not upload the
+whole report directory or return real respondent files to an AI assistant. The
+one-page layout is tested at 1,500 respondents and nine sources; unusual audits
+that cannot fit at 9 pt error instead of silently truncating or creating more pages.
+Practitioner timing and real-data comparison are follow-up evaluations, not
+claims established by this reporting release.

@@ -1,0 +1,15 @@
+^\.git$
+^.*\.Rcheck$
+^.*\.tar\.gz$
+^check$
+^\.performance$
+^src/.*\.(o|so|dll)$
+^internal$
+^cran-comments\.md$
+^\.github$
+^CITATION\.cff$
+^llms\.txt$
+^_pkgdown\.yml$
+^pkgdown-site$
+^CODE_OF_CONDUCT\.md$
+^pkgdown$
