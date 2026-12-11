@@ -57,6 +57,23 @@ pak::pak("pmpk20/surveyQC")
 remotes::install_github("pmpk20/surveyQC")
 ```
 
+Loading the package with `library(surveyQC)` prints:
+
+``` text
+  surveyQC 0.4.3   response checks
+  [ ][x][ ][ ]  (+) keep
+  [x][x][x][x]  (?) review
+  [ ][ ][ ][x]  (x) remove
+
+Transparent Quality Checks for Online Survey Data
+Docs: https://pmpk20.github.io/surveyQC/
+
+Please cite: King P (2026). surveyQC: Transparent Quality Checks for
+Online Survey Data. R package version 0.4.3,
+https://github.com/pmpk20/surveyQC.
+Use citation("surveyQC") for BibTeX.
+```
+
 surveyQC depends on `data.table`, `tibble`, `cli`, `careless` and `survey`. Optional extras:
 - `surveyBurden` reads Qualtrics survey files (`.qsf`);
 - `qualtRics` reads Qualtrics exports;
