@@ -7,14 +7,14 @@ experimental](https://img.shields.io/badge/lifecycle-experimental-orange.svg)](h
 MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![ORCID](https://img.shields.io/badge/ORCID-0000--0001--8550--466X-A6CE39?logo=orcid)](https://orcid.org/0000-0001-8550-466X)
 
-surveyQC is an R package that finds the responses in an online survey
-that need a second look. You give it a survey export, and it checks
-every respondent for speeding, straightlining, junk or copied text,
-duplicate and automated participation, and the platform’s own fraud
-signals. It then sorts each respondent into **keep**, **review** or
-**remove**, explains every decision in plain language, and writes an
-audit, a participant-flow chart and a methods paragraph you can put in a
-paper.
+surveyQC (survey Quality Control) is an R package that finds the
+responses in an online survey that need a second look. You give it a
+survey export, and it checks every respondent for speeding,
+straightlining, junk or copied text, duplicate and automated
+participation, and the platform’s own fraud signals. It then sorts each
+respondent into **keep**, **review** or **remove**, explains every
+decision in plain language, and writes an audit, a participant-flow
+chart and a methods paragraph you can put in a paper.
 
 Most data cleaning in online surveys rests on single rules, such as
 “drop the fastest 10%” or “drop anyone who failed an attention check”.
@@ -95,7 +95,7 @@ Loading the package with
 [`library(surveyQC)`](https://github.com/pmpk20/surveyQC) prints:
 
 ``` text
-  surveyQC 0.4.3   response checks
+  surveyQC 0.4.3   survey Quality Control
   [ ][x][ ][ ]  (+) keep
   [x][x][x][x]  (?) review
   [ ][ ][ ][x]  (x) remove

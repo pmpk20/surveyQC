@@ -64,7 +64,7 @@
 </h1>
 </div>
 <p><a href="https://github.com/pmpk20/surveyQC/actions/workflows/R-CMD-check.yaml" class="external-link"><img src="https://github.com/pmpk20/surveyQC/actions/workflows/R-CMD-check.yaml/badge.svg" alt="R-CMD-check"></a> <a href="https://lifecycle.r-lib.org/articles/stages.html#experimental" class="external-link"><img src="https://img.shields.io/badge/lifecycle-experimental-orange.svg" alt="Lifecycle: experimental"></a> <a href="https://opensource.org/licenses/MIT" class="external-link"><img src="https://img.shields.io/badge/License-MIT-yellow.svg" alt="License: MIT"></a> <a href="https://orcid.org/0000-0001-8550-466X" class="external-link"><img src="https://img.shields.io/badge/ORCID-0000--0001--8550--466X-A6CE39?logo=orcid" alt="ORCID"></a></p>
-<p>surveyQC is an R package that finds the responses in an online survey that need a second look. You give it a survey export, and it checks every respondent for speeding, straightlining, junk or copied text, duplicate and automated participation, and the platform’s own fraud signals. It then sorts each respondent into <strong>keep</strong>, <strong>review</strong> or <strong>remove</strong>, explains every decision in plain language, and writes an audit, a participant-flow chart and a methods paragraph you can put in a paper.</p>
+<p>surveyQC (survey Quality Control) is an R package that finds the responses in an online survey that need a second look. You give it a survey export, and it checks every respondent for speeding, straightlining, junk or copied text, duplicate and automated participation, and the platform’s own fraud signals. It then sorts each respondent into <strong>keep</strong>, <strong>review</strong> or <strong>remove</strong>, explains every decision in plain language, and writes an audit, a participant-flow chart and a methods paragraph you can put in a paper.</p>
 <p>Most data cleaning in online surveys rests on single rules, such as “drop the fastest 10%” or “drop anyone who failed an attention check”. Each rule on its own catches real people: the fast reader, the person who genuinely agrees with every statement, the respondent who honestly types “no further comments”. surveyQC does not remove anyone on one kind of evidence. A respondent is removed only when independent kinds of evidence agree, for example answering implausibly fast <strong>and</strong> giving copied text. One kind of evidence sends the case to review, where a person decides.</p>
 <p>Everything runs on your own computer. No responses are sent anywhere, and the reports keep respondent IDs in a private file, separate from the shareable audit.</p>
 <div class="section level2">
@@ -151,7 +151,7 @@ Observed flags: reading speed; private browser; shared ip; same device.</code></
 <span><span class="co"># install.packages("remotes")</span></span>
 <span><span class="fu">remotes</span><span class="fu">::</span><span class="fu">install_github</span><span class="op">(</span><span class="st">"pmpk20/surveyQC"</span><span class="op">)</span></span></code></pre></div>
 <p>Loading the package with <code><a href="https://github.com/pmpk20/surveyQC" class="external-link">library(surveyQC)</a></code> prints:</p>
-<pre class="text"><code>  surveyQC 0.4.3   response checks
+<pre class="text"><code>  surveyQC 0.4.3   survey Quality Control
   [ ][x][ ][ ]  (+) keep
   [x][x][x][x]  (?) review
   [ ][ ][ ][x]  (x) remove

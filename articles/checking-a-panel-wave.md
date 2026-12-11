@@ -7,7 +7,7 @@ library(surveyQC)
 ```
 
     ## 
-    ##   surveyQC 0.4.3   response checks
+    ##   surveyQC 0.4.3   survey Quality Control
     ##   [ ][x][ ][ ]  (+) keep
     ##   [x][x][x][x]  (?) review
     ##   [ ][ ][ ][x]  (x) remove
