@@ -13,7 +13,7 @@ startup_message <- function(pkgname = "surveyQC") {
     error = function(e) NULL)
   paste(c(
     "",
-    paste0("  surveyQC ", desc$Version, "   response checks"),
+    paste0("  surveyQC ", desc$Version, "   survey Quality Control"),
     "  [ ][x][ ][ ]  (+) keep",
     "  [x][x][x][x]  (?) review",
     "  [ ][ ][ ][x]  (x) remove",
