@@ -1,0 +1,114 @@
+# Check response timing and page engagement
+
+Check response timing and page engagement
+
+## Usage
+
+``` r
+qc_timing(
+  responses,
+  columns = qc_columns(),
+  page_times = NULL,
+  by = c("source", "device"),
+  fastest_percent = 10,
+  custom_fraction = NULL,
+  minimum_seconds = NULL,
+  relative_threshold = 2,
+  reading_threshold = 1000,
+  reading_mean = 300,
+  reading_sd = 100,
+  reading_z = 2,
+  minimum_words = 20,
+  minimum_pages = 5,
+  engagement_threshold = 0,
+  night_hours = 1:5
+)
+```
+
+## Arguments
+
+- responses:
+
+  Response data frame.
+
+- columns:
+
+  Column map from \[qc_columns()\].
+
+- page_times:
+
+  Optional long page table with respondent_id, page, seconds and words.
+
+- by:
+
+  Standard roles used for within-group duration medians.
+
+- fastest_percent:
+
+  Percentage flagged by the rank rule (default 10).
+
+- custom_fraction, minimum_seconds:
+
+  Optional custom fraction of median and absolute minimum; either rule
+  can flag.
+
+- relative_threshold:
+
+  Relative speed threshold, default 2 (Leiner, 2019).
+
+- reading_threshold, reading_mean, reading_sd, reading_z:
+
+  Reading speed parameters: 1000 words/minute, reference mean 300, SD
+  100, z threshold 2 (SurveyEngine methods).
+
+- minimum_words, minimum_pages:
+
+  Minimum words for reading speed and pages for engagement slope.
+
+- engagement_threshold:
+
+  Maximum slope flagged, default zero (SurveyEngine).
+
+- night_hours:
+
+  Inclusive local start hours, default 1 through 5.
+
+## Value
+
+Tibble with respondent IDs, measures and flags. Missing inputs disable
+checks.
+
+## Details
+
+Duration fractions are configurable package defaults. Fastest-rank ties
+are broken by input order. The fastest-rank flag is named
+flag_speeder_fastest\_\<p\>pct using fastest_percent (including decimal
+percentages). Repeated visits are summed. Relative speed uses seconds
+minus hidden_seconds (clamped at zero), with page medians by device.
+Missing hidden time falls back to elapsed time; zero active time is
+excluded from relative speed. Reading and engagement retain elapsed
+seconds. Engagement uses centred OLS with an intercept; constant elapsed
+page times give an exact zero slope. Local hours use the time zone of
+start_time (UTC for character values), unless a local_start_hour column
+from \[qc_setup()\] is present.
+
+## Examples
+
+``` r
+d <- data.frame(respondent_id = c("case1", "case2", "case3"),
+                duration_seconds = c(300, 600, 660))
+qc_timing(d)
+#> # A tibble: 3 × 17
+#>   respondent_id duration_seconds duration_group_median_…¹ flag_speeder_33pct_m…²
+#>   <chr>                    <dbl>                    <dbl> <lgl>                 
+#> 1 case1                      300                      600 FALSE                 
+#> 2 case2                      600                      600 FALSE                 
+#> 3 case3                      660                      600 FALSE                 
+#> # ℹ abbreviated names: ¹​duration_group_median_seconds,
+#> #   ²​flag_speeder_33pct_median
+#> # ℹ 13 more variables: flag_speeder_48pct_median <lgl>,
+#> #   flag_speeder_fastest_10pct <lgl>, flag_speeder_custom <lgl>,
+#> #   relative_speed_index <dbl>, reading_words_per_minute <dbl>,
+#> #   reading_speed_z <dbl>, page_engagement_slope <dbl>,
+#> #   flag_relative_speed <lgl>, flag_reading_speed <lgl>, …
+```
