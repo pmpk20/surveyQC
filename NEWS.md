@@ -1,6 +1,7 @@
 # surveyQC (development version)
 - PageLog script v3 records mouse movement per page (movements, direction changes, peak speed), the pointer type (mouse or touch) and events created by script. `qc_page_times_pagelog()` reads v1, v2 and v3 logs.
 - New mouse check in `qc_timing()`: `flag_mouse_sparse` marks respondents whose typical page has fewer than a third of the page's median mouse movements (`mouse_rule = "fraction"`), or the fewest 10% (`mouse_rule = "fewest"`). Touch-screen respondents are never flagged. It counts as timing and behaviour evidence.
+- New fast-first-click check in `qc_timing()`: `flag_fast_first_click` marks respondents whose typical page gets its first click in under a third of that page's median (by device). Works with PageLog v2 and v3. It counts as timing and behaviour evidence.
 - reCAPTCHA scores are rounded to two decimals before comparison, because Qualtrics stores 0.9 as 0.8999999761; stricter `recaptcha_min` values now behave as written. The default stays at 0.5.
 - README: why AI agents matter now (Westwood 2025; Prolific 2026) and recommendations for catching them.
 

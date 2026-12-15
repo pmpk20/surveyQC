@@ -55,3 +55,18 @@ test_that("reCAPTCHA scores stored as floats are compared at two decimals", {
   f <- qc_identity(d, recaptcha_min = 0.9)
   expect_equal(f$flag_recaptcha, c(FALSE, TRUE))
 })
+
+test_that("fast first click is judged against each page and device", {
+  ids <- c(sprintf("h%02d", 1:20), "bot")
+  pt <- expand.grid(respondent_id = ids, page = paste0("P", 1:4), stringsAsFactors = FALSE)
+  pt$seconds <- 30
+  set.seed(2)
+  pt$first_click_seconds <- ifelse(pt$respondent_id == "bot", 1, stats::runif(nrow(pt), 6, 12))
+  d <- data.frame(respondent_id = ids, duration_seconds = 300, device = "desktop")
+  t <- qc_timing(d, page_times = pt)
+  expect_true(t$flag_fast_first_click[t$respondent_id == "bot"])
+  expect_false(any(t$flag_fast_first_click[startsWith(t$respondent_id, "h")]))
+  t2 <- qc_timing(d[names(d) != "device"], page_times = pt, first_click_minimum_pages = 5)
+  expect_false(any(t2$flag_fast_first_click))
+  expect_true(qc_decide(data.frame(flag_fast_first_click = TRUE))$evidence_timing)
+})

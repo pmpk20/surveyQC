@@ -67,6 +67,7 @@ qc_report_checks <- function(flags, grids, reversed, open_text, parameters) {
     if(nm=="flag_relative_speed")return(any(is.finite(flags$relative_speed_index)))
     if(nm=="flag_reading_speed")return(any(is.finite(flags$reading_words_per_minute)))
     if(nm=="flag_page_engagement")return(any(is.finite(flags$page_engagement_slope)))
+    if(nm=="flag_fast_first_click")return("first_click_relative" %in% names(flags) && any(is.finite(flags$first_click_relative)))
     if(nm=="flag_mouse_sparse")return("mouse_relative_moves" %in% names(flags) && any(is.finite(flags$mouse_relative_moves)))
     if(nm=="flag_night_start")return(any(!is.na(if("local_start_hour" %in% names(flags))flags$local_start_hour else flags$start_hour)))
     if(nm=="flag_straightlining_slider")return(straight_available)
@@ -136,9 +137,9 @@ qc_report_methods <- function(state) {
   f<-state$flags;d<-state$parameters$values$decision
   counts<-vapply(c("keep","review","remove"),function(x)sum(f$decision==x),0L)
   checks<-state$checks$check[state$checks$input_available & !startsWith(state$checks$check,"flag_context_")]
-  timing<-any(grepl("^flag_(speeder|relative_speed|reading_speed|page_engagement|mouse_sparse|night_start)",checks))
+  timing<-any(grepl("^flag_(speeder|relative_speed|reading_speed|page_engagement|mouse_sparse|fast_first_click|night_start)",checks))
   platform<-any(grepl("^flag_(recaptcha|relevant|duplicate_respondent|ballot|platform|private_browser|device_cluster|hosting_ip|same_device|ip|location|shared_ip|outside_location)",checks))
-  content<-any(!grepl("^flag_(speeder|relative_speed|reading_speed|page_engagement|mouse_sparse|night_start|recaptcha|relevant|duplicate_respondent|ballot|platform|private_browser|device_cluster|hosting_ip|same_device|ip|location|shared_ip|outside_location)",checks))
+  content<-any(!grepl("^flag_(speeder|relative_speed|reading_speed|page_engagement|mouse_sparse|fast_first_click|night_start|recaptcha|relevant|duplicate_respondent|ballot|platform|private_browser|device_cluster|hosting_ip|same_device|ip|location|shared_ip|outside_location)",checks))
   families<-c("timing","content","platform/identity")[c(timing,content,platform)]
   citation<-utils::citation("surveyQC",auto=TRUE)
   citation_text<-paste(format(citation,style="text"),collapse=" ")
