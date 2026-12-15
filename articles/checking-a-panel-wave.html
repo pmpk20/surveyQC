@@ -197,12 +197,13 @@ the Survey Flow.</li>
 <div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">example</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>ResponseId <span class="op">=</span> <span class="st">"synthetic"</span>, PageLog <span class="op">=</span> <span class="st">"1:QID1:12:0:n:2:1:3"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/qc_page_times_pagelog.html">qc_page_times_pagelog</a></span><span class="op">(</span><span class="va">example</span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">## <span style="color: #949494;"># A tibble: 1 × 12</span></span></span>
+<pre><code><span><span class="co">## <span style="color: #949494;"># A tibble: 1 × 17</span></span></span>
 <span><span class="co">##   respondent_id page  seconds sequence question_ids hidden_seconds direction</span></span>
 <span><span class="co">##   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                 <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    </span></span>
 <span><span class="co">## <span style="color: #BCBCBC;">1</span> synthetic     QID1       12        1 QID1                      0 n        </span></span>
-<span><span class="co">## <span style="color: #949494;"># ℹ 5 more variables: clicks &lt;int&gt;, changes &lt;int&gt;, first_click_seconds &lt;dbl&gt;,</span></span></span>
-<span><span class="co">## <span style="color: #949494;">#   loop &lt;int&gt;, question_count &lt;int&gt;</span></span></span></code></pre>
+<span><span class="co">## <span style="color: #949494;"># ℹ 10 more variables: clicks &lt;int&gt;, changes &lt;int&gt;, first_click_seconds &lt;dbl&gt;,</span></span></span>
+<span><span class="co">## <span style="color: #949494;">#   mouse_moves &lt;int&gt;, mouse_turns &lt;int&gt;, mouse_peak_speed &lt;dbl&gt;,</span></span></span>
+<span><span class="co">## <span style="color: #949494;">#   pointer &lt;chr&gt;, untrusted_events &lt;int&gt;, loop &lt;int&gt;, question_count &lt;int&gt;</span></span></span></code></pre>
 <p>The script records only times, clicks, answer changes, Back use and
 time with the tab hidden (no answers). A radio pick logs about two
 clicks, so count answers with <code>changes</code>. It depends on

@@ -37,6 +37,13 @@
     </div>
 
     <div class="section level2">
+<h2 class="pkg-version" data-toc-text="development version" id="surveyqc-development-version">surveyQC (development version)<a class="anchor" aria-label="anchor" href="#surveyqc-development-version"></a></h2>
+<ul><li>PageLog script v3 records mouse movement per page (movements, direction changes, peak speed), the pointer type (mouse or touch) and events created by script. <code><a href="../reference/qc_page_times_pagelog.html">qc_page_times_pagelog()</a></code> reads v1, v2 and v3 logs.</li>
+<li>New mouse check in <code><a href="../reference/qc_timing.html">qc_timing()</a></code>: <code>flag_mouse_sparse</code> marks respondents whose typical page has fewer than a third of the page’s median mouse movements (<code>mouse_rule = "fraction"</code>), or the fewest 10% (<code>mouse_rule = "fewest"</code>). Touch-screen respondents are never flagged. It counts as timing and behaviour evidence.</li>
+<li>reCAPTCHA scores are rounded to two decimals before comparison, because Qualtrics stores 0.9 as 0.8999999761; stricter <code>recaptcha_min</code> values now behave as written. The default stays at 0.5.</li>
+<li>README: why AI agents matter now (Westwood 2025; Prolific 2026) and recommendations for catching them.</li>
+</ul></div>
+    <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.4.3" id="surveyqc-043">surveyQC 0.4.3<a class="anchor" aria-label="anchor" href="#surveyqc-043"></a></h2>
 <ul><li>
 <code><a href="https://github.com/pmpk20/surveyQC" class="external-link">library(surveyQC)</a></code> shows a short banner with the version, documentation link and citation.</li>

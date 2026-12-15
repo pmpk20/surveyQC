@@ -59,7 +59,11 @@
 <span>  minimum_words <span class="op">=</span> <span class="fl">20</span>,</span>
 <span>  minimum_pages <span class="op">=</span> <span class="fl">5</span>,</span>
 <span>  engagement_threshold <span class="op">=</span> <span class="fl">0</span>,</span>
-<span>  night_hours <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">5</span></span>
+<span>  night_hours <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">5</span>,</span>
+<span>  mouse_rule <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"fraction"</span>, <span class="st">"fewest"</span><span class="op">)</span>,</span>
+<span>  mouse_fraction <span class="op">=</span> <span class="fl">1</span><span class="op">/</span><span class="fl">3</span>,</span>
+<span>  mouse_fewest_percent <span class="op">=</span> <span class="fl">10</span>,</span>
+<span>  mouse_minimum_pages <span class="op">=</span> <span class="fl">3</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -110,14 +114,26 @@
 <dt id="arg-night-hours">night_hours<a class="anchor" aria-label="anchor" href="#arg-night-hours"></a></dt>
 <dd><p>Inclusive local start hours, default 1 through 5.</p></dd>
 
+
+<dt id="arg-mouse-rule">mouse_rule<a class="anchor" aria-label="anchor" href="#arg-mouse-rule"></a></dt>
+<dd><p>Mouse check rule: "fraction" (default) flags respondents whose typical page has fewer mouse movements than mouse_fraction of that page's median; "fewest" flags the mouse_fewest_percent of respondents with the fewest movements relative to each page's median.</p></dd>
+
+
+<dt id="arg-mouse-fraction-mouse-fewest-percent">mouse_fraction, mouse_fewest_percent<a class="anchor" aria-label="anchor" href="#arg-mouse-fraction-mouse-fewest-percent"></a></dt>
+<dd><p>Mouse thresholds: default one third of the page median, or the fewest 10 percent.</p></dd>
+
+
+<dt id="arg-mouse-minimum-pages">mouse_minimum_pages<a class="anchor" aria-label="anchor" href="#arg-mouse-minimum-pages"></a></dt>
+<dd><p>Minimum mouse-recorded pages before a respondent can be flagged, default 3.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>Tibble with respondent IDs, measures and flags. Missing inputs disable checks.</p>
+    <p>Tibble with respondent IDs, measures and flags. Missing inputs disable checks. With PageLog v3 page times (mouse_moves and pointer columns), mouse_relative_moves and flag_mouse_sparse are added.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>Duration fractions are configurable package defaults. Fastest-rank ties are broken by input order. The fastest-rank flag is named flag_speeder_fastest_&lt;p&gt;pct using fastest_percent (including decimal percentages). Repeated visits are summed. Relative speed uses seconds minus hidden_seconds (clamped at zero), with page medians by device. Missing hidden time falls back to elapsed time; zero active time is excluded from relative speed. Reading and engagement retain elapsed seconds. Engagement uses centred OLS with an intercept; constant elapsed page times give an exact zero slope. Local hours use the time zone of start_time (UTC for character values), unless a local_start_hour column from [qc_setup()] is present.</p>
+    <p>Duration fractions are configurable package defaults. Fastest-rank ties are broken by input order. The fastest-rank flag is named flag_speeder_fastest_&lt;p&gt;pct using fastest_percent (including decimal percentages). Repeated visits are summed. Relative speed uses seconds minus hidden_seconds (clamped at zero), with page medians by device. Missing hidden time falls back to elapsed time; zero active time is excluded from relative speed. Reading and engagement retain elapsed seconds. Engagement uses centred OLS with an intercept; constant elapsed page times give an exact zero slope. Local hours use the time zone of start_time (UTC for character values), unless a local_start_hour column from [qc_setup()] is present. The mouse check works like relative speed: there is no universal number of movements, so each page is compared with its own median among respondents who used a mouse on it. Repeated visits are summed. A respondent's measure is the median, over their mouse pages, of their movements divided by the page median (pages whose median is zero are skipped). Pages with no mouse seen (touch screens) are left out, so phone and tablet respondents are never flagged by this check. Agents that drive a browser by script typically make a handful of straight movements per page, while people make dozens (Gordon, 2026, Prolific).</p>
     </div>
 
     <div class="section level2">

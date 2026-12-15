@@ -21,7 +21,11 @@ qc_timing(
   minimum_words = 20,
   minimum_pages = 5,
   engagement_threshold = 0,
-  night_hours = 1:5
+  night_hours = 1:5,
+  mouse_rule = c("fraction", "fewest"),
+  mouse_fraction = 1/3,
+  mouse_fewest_percent = 10,
+  mouse_minimum_pages = 3
 )
 ```
 
@@ -73,10 +77,28 @@ qc_timing(
 
   Inclusive local start hours, default 1 through 5.
 
+- mouse_rule:
+
+  Mouse check rule: "fraction" (default) flags respondents whose typical
+  page has fewer mouse movements than mouse_fraction of that page's
+  median; "fewest" flags the mouse_fewest_percent of respondents with
+  the fewest movements relative to each page's median.
+
+- mouse_fraction, mouse_fewest_percent:
+
+  Mouse thresholds: default one third of the page median, or the fewest
+  10 percent.
+
+- mouse_minimum_pages:
+
+  Minimum mouse-recorded pages before a respondent can be flagged,
+  default 3.
+
 ## Value
 
 Tibble with respondent IDs, measures and flags. Missing inputs disable
-checks.
+checks. With PageLog v3 page times (mouse_moves and pointer columns),
+mouse_relative_moves and flag_mouse_sparse are added.
 
 ## Details
 
@@ -90,7 +112,16 @@ excluded from relative speed. Reading and engagement retain elapsed
 seconds. Engagement uses centred OLS with an intercept; constant elapsed
 page times give an exact zero slope. Local hours use the time zone of
 start_time (UTC for character values), unless a local_start_hour column
-from \[qc_setup()\] is present.
+from \[qc_setup()\] is present. The mouse check works like relative
+speed: there is no universal number of movements, so each page is
+compared with its own median among respondents who used a mouse on it.
+Repeated visits are summed. A respondent's measure is the median, over
+their mouse pages, of their movements divided by the page median (pages
+whose median is zero are skipped). Pages with no mouse seen (touch
+screens) are left out, so phone and tablet respondents are never flagged
+by this check. Agents that drive a browser by script typically make a
+handful of straight movements per page, while people make dozens
+(Gordon, 2026, Prolific).
 
 ## Examples
 

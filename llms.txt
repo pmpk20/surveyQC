@@ -30,6 +30,21 @@ Everything runs on your own computer. No responses are sent anywhere,
 and the reports keep respondent IDs in a private file, separate from the
 shareable audit.
 
+## Why this matters now
+
+AI agents can now take online surveys from start to finish. [Westwood
+(2025, *PNAS*)](https://doi.org/10.1073/pnas.2518075122) built one that
+passed standard attention checks and wrote convincing human answers.
+[Prolific (Gordon,
+2026)](https://www.prolific.com/resources/authenticity-checks-how-we-tested-the-most-accurate-method-for-identifying-agentic-ai)
+then raced five agents against 125 people on one Qualtrics survey. Its
+proprietary check caught every agent, but that check only covers people
+recruited through Prolific. Among the open methods, mouse tracking
+caught 94% of agents while passing 96% of people, and reCAPTCHA with a
+0.9 cut-off caught 96% while passing 93%. Attention checks caught only
+32% of agents. surveyQC brings the open methods to any survey, from any
+panel.
+
 ## A worked example
 
 The package can simulate a survey with known problems planted in it.
@@ -173,7 +188,7 @@ recognised automatically.
 | Two waves of a panel | `qc_run(cfg, comparison = list(previous, links, stable))` | contradictions in answers that should not change |
 | Only flags from your own pipeline | `qc_decide(flags)` | keep / review / remove under the same rule |
 | No data yet | [`qc_simulate()`](https://pmpk20.github.io/surveyQC/reference/qc_simulate.md) | a synthetic survey to try everything on |
-| A Qualtrics survey before fieldwork | [`qc_pagelog_js()`](https://pmpk20.github.io/surveyQC/reference/qc_pagelog_js.md) | a page-timer script to paste into the survey header |
+| A Qualtrics survey before fieldwork | [`qc_pagelog_js()`](https://pmpk20.github.io/surveyQC/reference/qc_pagelog_js.md) | a page-timer and mouse-tracking script to paste into the survey header |
 
 [`vignette("checking-a-panel-wave")`](https://pmpk20.github.io/surveyQC/articles/checking-a-panel-wave.md)
 walks through a complete wave.
@@ -181,6 +196,63 @@ walks through a complete wave.
 documents every rule
 [`qc_setup()`](https://pmpk20.github.io/surveyQC/reference/qc_setup.md)
 and the comparisons use.
+
+## Recommendations for catching AI agents
+
+**1. Record behaviour during fieldwork, because it cannot be added
+afterwards.** Paste the PageLog script into your Qualtrics survey header
+before launch, and add an embedded-data field named `PageLog` at the top
+of the Survey Flow. The script is
+[`inst/js/pagelog_header.html`](https://github.com/pmpk20/surveyQC/blob/HEAD/inst/js/pagelog_header.html),
+or run:
+
+``` r
+
+qc_pagelog_js(clipboard = TRUE)
+```
+
+For every page it records time on the page, time with the tab hidden,
+clicks, answer changes, mouse movement (how often the mouse moved, how
+often it changed direction and its top speed), whether a mouse or a
+touch screen was used, and any clicks or key presses created by a script
+rather than a person. Nothing is sent anywhere except the response’s own
+`PageLog` field.
+
+**2. Judge mouse movement against the survey, not a fixed number.**
+There is no universal count of mouse movements that marks a bot: a long
+page needs more movement than a short one. surveyQC therefore treats
+mouse movement like speeding. Each page is compared with its own median
+among respondents who used a mouse, and a respondent is flagged when
+their typical page has fewer than a third of the median movements
+(`mouse_rule = "fraction"`, the default). Alternatively,
+`mouse_rule = "fewest"` flags the 10% with the least movement. People on
+phones and tablets have no mouse, so this check never flags them.
+
+``` r
+
+pt <- qc_page_times_pagelog(export)   # reads PageLog v1, v2 and v3
+flags <- qc_timing(export, page_times = pt, mouse_rule = "fraction", mouse_fraction = 1/3)
+```
+
+A sparse-mouse flag counts as timing and behaviour evidence. On its own
+it sends a respondent to review. Together with evidence from another
+family, it removes them.
+
+**3. Do not rely on attention checks to catch AI.** Attention checks
+were built to catch bored people. Agents follow instructions well, so
+most pass. surveyQC keeps attention checks as evidence of inattention
+only.
+
+**4. Keep the reCAPTCHA cut-off at 0.5 unless your own data support a
+stricter one.** Prolific found a 0.9 cut-off worked well on its own
+platform. We checked it on two waves of a UK panel survey recruited
+through eight panel suppliers. A 0.9 cut-off would have flagged 9.2%
+(437 of 4,758) of respondents who passed quality control in wave 1 and
+4.7% (62 of 1,314) in wave 2, yet it caught only 4 of 20 AI-written
+responses identified by other evidence. The default therefore stays at
+0.5 (`recaptcha_min`). Qualtrics stores scores as rounded floating-point
+numbers (0.9 arrives as 0.8999999761), and surveyQC rounds them to two
+decimals before comparing, so a stricter cut-off behaves as written.
 
 ## How decisions are made
 
@@ -201,7 +273,7 @@ Every check belongs to one of three kinds of evidence:
 
 | Kind | Checks | Needs |
 |----|----|----|
-| **Timing** | speeding against the median and fastest share; speed relative to others on the same page; reading speed; engagement across pages | duration; page times for the page-level checks |
+| **Timing and behaviour** | speeding against the median and fastest share; speed relative to others on the same page; reading speed; engagement across pages; sparse mouse movement relative to others on the same page | duration; page times for the page-level checks; PageLog v3 for mouse movement |
 | **Content** | straightlining; long identical strings; random responding; response patterns repeated across people; junk, duplicated and AI-style open text | attitude grids; open-text fields |
 | **Platform and identity** | reCAPTCHA and RelevantID scores; duplicate-respondent and ballot-box flags; private browsing; shared IP or device; location outside the study area | the platform’s fraud fields; IP and coordinates |
 

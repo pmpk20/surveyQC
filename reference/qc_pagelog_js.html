@@ -58,11 +58,15 @@
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>JavaScript header as a single character string.</p>
     </div>
+    <div class="section level2">
+    <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
+    <p>Paste the snippet into the Qualtrics survey header (Look &amp; Feel &gt; General &gt; Header, source view) and add an embedded-data field named PageLog at the top of the Survey Flow. Version 3 records, per page: time, hidden time, clicks, answer changes, time to first click, mouse movement (samples, direction changes, peak speed), the pointer type, and events created by script. Nothing is sent anywhere except the PageLog field of the response.</p>
+    </div>
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/nchar.html" class="external-link">nchar</a></span><span class="op">(</span><span class="fu">qc_pagelog_js</span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 2171</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 4079</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

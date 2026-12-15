@@ -153,12 +153,13 @@ example <- data.frame(ResponseId = "synthetic", PageLog = "1:QID1:12:0:n:2:1:3")
 qc_page_times_pagelog(example)
 ```
 
-    ## # A tibble: 1 × 12
+    ## # A tibble: 1 × 17
     ##   respondent_id page  seconds sequence question_ids hidden_seconds direction
     ##   <chr>         <chr>   <dbl>    <int> <chr>                 <dbl> <chr>    
     ## 1 synthetic     QID1       12        1 QID1                      0 n        
-    ## # ℹ 5 more variables: clicks <int>, changes <int>, first_click_seconds <dbl>,
-    ## #   loop <int>, question_count <int>
+    ## # ℹ 10 more variables: clicks <int>, changes <int>, first_click_seconds <dbl>,
+    ## #   mouse_moves <int>, mouse_turns <int>, mouse_peak_speed <dbl>,
+    ## #   pointer <chr>, untrusted_events <int>, loop <int>, question_count <int>
 
 The script records only times, clicks, answer changes, Back use and time
 with the tab hidden (no answers). A radio pick logs about two clicks, so
