@@ -10,8 +10,11 @@
 #' @param minimum_words,minimum_pages Minimum words for reading speed and pages for engagement slope.
 #' @param engagement_threshold Maximum slope flagged, default zero (SurveyEngine).
 #' @param night_hours Inclusive local start hours, default 1 through 5.
-#' @return Tibble with respondent IDs, measures and flags. Missing inputs disable checks.
-#' @details Duration fractions are configurable package defaults. Fastest-rank ties are broken by input order. The fastest-rank flag is named flag_speeder_fastest_<p>pct using fastest_percent (including decimal percentages). Repeated visits are summed. Relative speed uses seconds minus hidden_seconds (clamped at zero), with page medians by device. Missing hidden time falls back to elapsed time; zero active time is excluded from relative speed. Reading and engagement retain elapsed seconds. Engagement uses centred OLS with an intercept; constant elapsed page times give an exact zero slope. Local hours use the time zone of start_time (UTC for character values), unless a local_start_hour column from [qc_setup()] is present.
+#' @param mouse_rule Mouse check rule: "fraction" (default) flags respondents whose typical page has fewer mouse movements than mouse_fraction of that page's median; "fewest" flags the mouse_fewest_percent of respondents with the fewest movements relative to each page's median.
+#' @param mouse_fraction,mouse_fewest_percent Mouse thresholds: default one third of the page median, or the fewest 10 percent.
+#' @param mouse_minimum_pages Minimum mouse-recorded pages before a respondent can be flagged, default 3.
+#' @return Tibble with respondent IDs, measures and flags. Missing inputs disable checks. With PageLog v3 page times (mouse_moves and pointer columns), mouse_relative_moves and flag_mouse_sparse are added.
+#' @details Duration fractions are configurable package defaults. Fastest-rank ties are broken by input order. The fastest-rank flag is named flag_speeder_fastest_<p>pct using fastest_percent (including decimal percentages). Repeated visits are summed. Relative speed uses seconds minus hidden_seconds (clamped at zero), with page medians by device. Missing hidden time falls back to elapsed time; zero active time is excluded from relative speed. Reading and engagement retain elapsed seconds. Engagement uses centred OLS with an intercept; constant elapsed page times give an exact zero slope. Local hours use the time zone of start_time (UTC for character values), unless a local_start_hour column from [qc_setup()] is present. The mouse check works like relative speed: there is no universal number of movements, so each page is compared with its own median among respondents who used a mouse on it. Repeated visits are summed. A respondent's measure is the median, over their mouse pages, of their movements divided by the page median (pages whose median is zero are skipped). Pages with no mouse seen (touch screens) are left out, so phone and tablet respondents are never flagged by this check. Agents that drive a browser by script typically make a handful of straight movements per page, while people make dozens (Gordon, 2026, Prolific).
 #' @examples
 #' d <- data.frame(respondent_id = c("case1", "case2", "case3"),
 #'                 duration_seconds = c(300, 600, 660))
@@ -23,7 +26,10 @@ qc_timing <- function(responses, columns = qc_columns(), page_times = NULL,
                       relative_threshold = 2, reading_threshold = 1000,
                       reading_mean = 300, reading_sd = 100, reading_z = 2,
                       minimum_words = 20, minimum_pages = 5,
-                      engagement_threshold = 0, night_hours = 1:5) {
+                      engagement_threshold = 0, night_hours = 1:5,
+                      mouse_rule = c("fraction", "fewest"), mouse_fraction = 1/3,
+                      mouse_fewest_percent = 10, mouse_minimum_pages = 3) {
+  mouse_rule <- match.arg(mouse_rule)
   if (!is.numeric(fastest_percent) || length(fastest_percent) != 1L ||
       !is.finite(fastest_percent) || fastest_percent < 0 || fastest_percent > 100)
     stop("fastest_percent must be one finite number from 0 to 100.")
@@ -128,6 +134,40 @@ qc_timing <- function(responses, columns = qc_columns(), page_times = NULL,
   # qc_setup() supplies local_start_hour (NA when respondents' zones are unknown).
   out$local_start_hour <- if ("local_start_hour" %in% names(d)) suppressWarnings(as.integer(d$local_start_hour)) else out$start_hour
   out$flag_night_start <- flag(out$local_start_hour %in% night_hours)
+  mouse <- qc_mouse_relative(page_times, out$respondent_id, mouse_minimum_pages)
+  if (!is.null(mouse)) {
+    out$mouse_relative_moves <- mouse
+    out$flag_mouse_sparse <- if (mouse_rule == "fraction") flag(mouse < mouse_fraction) else {
+      ok <- which(is.finite(mouse)); fewest <- rep(FALSE, n)
+      count <- ceiling(length(ok) * mouse_fewest_percent / 100)
+      if (count > 0) fewest[ok[order(mouse[ok])][seq_len(min(count, length(ok)))]] <- TRUE
+      fewest
+    }
+  }
+  out
+}
+
+# Median over a respondent's mouse pages of (movements / page median among mouse users).
+# Returns NULL when the page table holds no mouse fields, so the check stays off.
+qc_mouse_relative <- function(page_times, ids, minimum_pages = 3) {
+  if (is.null(page_times) || !all(c("respondent_id", "page", "mouse_moves", "pointer") %in% names(page_times))) return(NULL)
+  moves <- qc_numeric_input(page_times$mouse_moves, "mouse_moves", "Page timing")
+  ok <- page_times$pointer %in% "m" & is.finite(moves) & moves >= 0 & !is.na(page_times$respondent_id) & !is.na(page_times$page)
+  out <- rep(NA_real_, length(ids))
+  if (!any(ok)) return(out)
+  rid <- as.character(page_times$respondent_id[ok]); page <- as.character(page_times$page[ok]); moves <- moves[ok]
+  key <- paste(rid, page, sep = "\r")
+  first <- !duplicated(key)
+  moves <- as.numeric(rowsum(moves, match(key, unique(key)), reorder = FALSE)[, 1])
+  rid <- rid[first]; page <- page[first]
+  page_median <- stats::ave(moves, page, FUN = stats::median)
+  use <- page_median > 0
+  if (!any(use)) return(out)
+  ratio <- moves[use] / page_median[use]; who <- rid[use]
+  pages <- tapply(ratio, who, length)
+  typical <- tapply(ratio, who, stats::median)
+  typical[pages < minimum_pages] <- NA_real_
+  out[] <- unname(typical[match(as.character(ids), names(typical))])
   out
 }
 

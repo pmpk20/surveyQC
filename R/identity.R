@@ -109,6 +109,8 @@ qc_identity <- function(responses, bounding_box = NULL, recaptcha_min = .5,
   number <- function(name) suppressWarnings(as.numeric(as.character(get(name))))
   yes <- function(name) !is.na(get(name)) & tolower(trimws(as.character(get(name)))) %in% c("1", "true", "yes")
   recaptcha <- number("Q_RecaptchaScore")
+  # Qualtrics stores scores as single-precision floats (0.9 arrives as 0.8999999761), so round before comparing.
+  recaptcha <- round(recaptcha, 2)
   duplicate <- number("Q_RelevantIDDuplicateScore")
   fraud <- number("Q_RelevantIDFraudScore")
   ip <- trimws(as.character(get("ip_address")))

@@ -18,7 +18,7 @@ qc_page_times_pagelog(
 \item{log_column}{Embedded-data column name.}
 }
 \value{
-Long tibble with page, seconds, sequence, question_ids, hidden_seconds, direction, clicks, changes, first_click_seconds, loop and question_count. Supports v1 and v2 logs.
+Long tibble with page, seconds, sequence, question_ids, hidden_seconds, direction, clicks, changes, first_click_seconds, mouse_moves, mouse_turns, mouse_peak_speed, pointer, untrusted_events, loop and question_count. Supports v1, v2 and v3 logs; fields a log does not record are NA. pointer is m (mouse), t (touch or pen only) or n (none).
 }
 \description{
 Parse the PageLog embedded-data field

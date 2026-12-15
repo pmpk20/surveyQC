@@ -34,7 +34,7 @@ qc_decide <- function(flags, speeder_rule = "48pct_median", remove_families = 2,
   f$flag_same_device <- same
   flags$flag_same_device <- same
   selected <- paste0("flag_speeder_", speeder_rule)
-  timing <- intersect(c(selected, "flag_relative_speed", "flag_reading_speed", "flag_page_engagement"), names(f))
+  timing <- intersect(c(selected, "flag_relative_speed", "flag_reading_speed", "flag_page_engagement", "flag_mouse_sparse"), names(f))
   platform <- grep("^flag_(recaptcha|relevant|duplicate_respondent|ballot|platform|private_browser|device_cluster|hosting_ip|same_device)", names(f), value = TRUE)
   identity <- grep("^flag_(ip|location|shared_ip|outside_location)", names(f), value = TRUE)
   weak_platform <- intersect(c("flag_same_device","flag_private_browser","flag_device_cluster"),names(f))
