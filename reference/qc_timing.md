@@ -25,7 +25,9 @@ qc_timing(
   mouse_rule = c("fraction", "fewest"),
   mouse_fraction = 1/3,
   mouse_fewest_percent = 10,
-  mouse_minimum_pages = 3
+  mouse_minimum_pages = 3,
+  first_click_fraction = 1/3,
+  first_click_minimum_pages = 3
 )
 ```
 
@@ -94,11 +96,23 @@ qc_timing(
   Minimum mouse-recorded pages before a respondent can be flagged,
   default 3.
 
+- first_click_fraction, first_click_minimum_pages:
+
+  Fast-first-click check: flag respondents whose typical page gets its
+  first click in less than this fraction of the page's median time to
+  first click (default one third, as for the mouse and speeding checks),
+  over at least this many pages (default 3). On one UK panel wave this
+  flagged 1.2 percent of retained desktop and 5.7 percent of retained
+  mobile respondents, and 6 of 20 AI-written responses; 0.4 flagged 2.1
+  percent, 7.6 percent and 11 of 20.
+
 ## Value
 
 Tibble with respondent IDs, measures and flags. Missing inputs disable
 checks. With PageLog v3 page times (mouse_moves and pointer columns),
-mouse_relative_moves and flag_mouse_sparse are added.
+mouse_relative_moves and flag_mouse_sparse are added. With PageLog v2 or
+v3 page times (first_click_seconds), first_click_relative and
+flag_fast_first_click are added.
 
 ## Details
 
@@ -121,7 +135,10 @@ whose median is zero are skipped). Pages with no mouse seen (touch
 screens) are left out, so phone and tablet respondents are never flagged
 by this check. Agents that drive a browser by script typically make a
 handful of straight movements per page, while people make dozens
-(Gordon, 2026, Prolific).
+(Gordon, 2026, Prolific). The fast-first-click check works the same way
+on the time from page load to the first click, with page medians by
+device; the first visit to a page is used. People read before they
+answer; agents often click almost at once.
 
 ## Examples
 

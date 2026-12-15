@@ -263,7 +263,8 @@ Use citation("surveyQC") for BibTeX.</code></pre>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">pt</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/qc_page_times_pagelog.html">qc_page_times_pagelog</a></span><span class="op">(</span><span class="va">export</span><span class="op">)</span>   <span class="co"># reads PageLog v1, v2 and v3</span></span>
 <span><span class="va">flags</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/qc_timing.html">qc_timing</a></span><span class="op">(</span><span class="va">export</span>, page_times <span class="op">=</span> <span class="va">pt</span>, mouse_rule <span class="op">=</span> <span class="st">"fraction"</span>, mouse_fraction <span class="op">=</span> <span class="fl">1</span><span class="op">/</span><span class="fl">3</span><span class="op">)</span></span></code></pre></div>
-<p>A sparse-mouse flag counts as timing and behaviour evidence. On its own it sends a respondent to review. Together with evidence from another family, it removes them.</p>
+<p>The same logic applies to how quickly someone first clicks on a page: people read before they answer, while agents often click almost at once. <code>flag_fast_first_click</code> marks respondents whose typical page gets its first click in under a third of that page’s median time, with medians by device. It works with older PageLog logs too. On one UK panel wave it caught 6 of 20 AI-written responses while flagging 1.2% of desktop and 5.7% of mobile respondents who passed quality control.</p>
+<p>A sparse-mouse or fast-first-click flag counts as timing and behaviour evidence. On its own it sends a respondent to review. Together with evidence from another family, it removes them.</p>
 <p><strong>3. Do not rely on attention checks to catch AI.</strong> Attention checks were built to catch bored people. Agents follow instructions well, so most pass. surveyQC keeps attention checks as evidence of inattention only.</p>
 <p><strong>4. Keep the reCAPTCHA cut-off at 0.5 unless your own data support a stricter one.</strong> Prolific found a 0.9 cut-off worked well on its own platform. We checked it on two waves of a UK panel survey recruited through eight panel suppliers. A 0.9 cut-off would have flagged 9.2% (437 of 4,758) of respondents who passed quality control in wave 1 and 4.7% (62 of 1,314) in wave 2, yet it caught only 4 of 20 AI-written responses identified by other evidence. The default therefore stays at 0.5 (<code>recaptcha_min</code>). Qualtrics stores scores as rounded floating-point numbers (0.9 arrives as 0.8999999761), and surveyQC rounds them to two decimals before comparing, so a stricter cut-off behaves as written.</p>
 </div>
@@ -295,7 +296,7 @@ Use citation("surveyQC") for BibTeX.</code></pre>
 <tbody>
 <tr>
 <td><strong>Timing and behaviour</strong></td>
-<td>speeding against the median and fastest share; speed relative to others on the same page; reading speed; engagement across pages; sparse mouse movement relative to others on the same page</td>
+<td>speeding against the median and fastest share; speed relative to others on the same page; reading speed; engagement across pages; sparse mouse movement and fast first clicks relative to others on the same page</td>
 <td>duration; page times for the page-level checks; PageLog v3 for mouse movement</td>
 </tr>
 <tr>

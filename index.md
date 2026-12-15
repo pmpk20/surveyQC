@@ -234,9 +234,17 @@ pt <- qc_page_times_pagelog(export)   # reads PageLog v1, v2 and v3
 flags <- qc_timing(export, page_times = pt, mouse_rule = "fraction", mouse_fraction = 1/3)
 ```
 
-A sparse-mouse flag counts as timing and behaviour evidence. On its own
-it sends a respondent to review. Together with evidence from another
-family, it removes them.
+The same logic applies to how quickly someone first clicks on a page:
+people read before they answer, while agents often click almost at once.
+`flag_fast_first_click` marks respondents whose typical page gets its
+first click in under a third of that page’s median time, with medians by
+device. It works with older PageLog logs too. On one UK panel wave it
+caught 6 of 20 AI-written responses while flagging 1.2% of desktop and
+5.7% of mobile respondents who passed quality control.
+
+A sparse-mouse or fast-first-click flag counts as timing and behaviour
+evidence. On its own it sends a respondent to review. Together with
+evidence from another family, it removes them.
 
 **3. Do not rely on attention checks to catch AI.** Attention checks
 were built to catch bored people. Agents follow instructions well, so
@@ -273,7 +281,7 @@ Every check belongs to one of three kinds of evidence:
 
 | Kind | Checks | Needs |
 |----|----|----|
-| **Timing and behaviour** | speeding against the median and fastest share; speed relative to others on the same page; reading speed; engagement across pages; sparse mouse movement relative to others on the same page | duration; page times for the page-level checks; PageLog v3 for mouse movement |
+| **Timing and behaviour** | speeding against the median and fastest share; speed relative to others on the same page; reading speed; engagement across pages; sparse mouse movement and fast first clicks relative to others on the same page | duration; page times for the page-level checks; PageLog v3 for mouse movement |
 | **Content** | straightlining; long identical strings; random responding; response patterns repeated across people; junk, duplicated and AI-style open text | attitude grids; open-text fields |
 | **Platform and identity** | reCAPTCHA and RelevantID scores; duplicate-respondent and ballot-box flags; private browsing; shared IP or device; location outside the study area | the platform’s fraud fields; IP and coordinates |
 

@@ -63,7 +63,9 @@
 <span>  mouse_rule <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"fraction"</span>, <span class="st">"fewest"</span><span class="op">)</span>,</span>
 <span>  mouse_fraction <span class="op">=</span> <span class="fl">1</span><span class="op">/</span><span class="fl">3</span>,</span>
 <span>  mouse_fewest_percent <span class="op">=</span> <span class="fl">10</span>,</span>
-<span>  mouse_minimum_pages <span class="op">=</span> <span class="fl">3</span></span>
+<span>  mouse_minimum_pages <span class="op">=</span> <span class="fl">3</span>,</span>
+<span>  first_click_fraction <span class="op">=</span> <span class="fl">1</span><span class="op">/</span><span class="fl">3</span>,</span>
+<span>  first_click_minimum_pages <span class="op">=</span> <span class="fl">3</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -126,14 +128,18 @@
 <dt id="arg-mouse-minimum-pages">mouse_minimum_pages<a class="anchor" aria-label="anchor" href="#arg-mouse-minimum-pages"></a></dt>
 <dd><p>Minimum mouse-recorded pages before a respondent can be flagged, default 3.</p></dd>
 
+
+<dt id="arg-first-click-fraction-first-click-minimum-pages">first_click_fraction, first_click_minimum_pages<a class="anchor" aria-label="anchor" href="#arg-first-click-fraction-first-click-minimum-pages"></a></dt>
+<dd><p>Fast-first-click check: flag respondents whose typical page gets its first click in less than this fraction of the page's median time to first click (default one third, as for the mouse and speeding checks), over at least this many pages (default 3). On one UK panel wave this flagged 1.2 percent of retained desktop and 5.7 percent of retained mobile respondents, and 6 of 20 AI-written responses; 0.4 flagged 2.1 percent, 7.6 percent and 11 of 20.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>Tibble with respondent IDs, measures and flags. Missing inputs disable checks. With PageLog v3 page times (mouse_moves and pointer columns), mouse_relative_moves and flag_mouse_sparse are added.</p>
+    <p>Tibble with respondent IDs, measures and flags. Missing inputs disable checks. With PageLog v3 page times (mouse_moves and pointer columns), mouse_relative_moves and flag_mouse_sparse are added. With PageLog v2 or v3 page times (first_click_seconds), first_click_relative and flag_fast_first_click are added.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>Duration fractions are configurable package defaults. Fastest-rank ties are broken by input order. The fastest-rank flag is named flag_speeder_fastest_&lt;p&gt;pct using fastest_percent (including decimal percentages). Repeated visits are summed. Relative speed uses seconds minus hidden_seconds (clamped at zero), with page medians by device. Missing hidden time falls back to elapsed time; zero active time is excluded from relative speed. Reading and engagement retain elapsed seconds. Engagement uses centred OLS with an intercept; constant elapsed page times give an exact zero slope. Local hours use the time zone of start_time (UTC for character values), unless a local_start_hour column from [qc_setup()] is present. The mouse check works like relative speed: there is no universal number of movements, so each page is compared with its own median among respondents who used a mouse on it. Repeated visits are summed. A respondent's measure is the median, over their mouse pages, of their movements divided by the page median (pages whose median is zero are skipped). Pages with no mouse seen (touch screens) are left out, so phone and tablet respondents are never flagged by this check. Agents that drive a browser by script typically make a handful of straight movements per page, while people make dozens (Gordon, 2026, Prolific).</p>
+    <p>Duration fractions are configurable package defaults. Fastest-rank ties are broken by input order. The fastest-rank flag is named flag_speeder_fastest_&lt;p&gt;pct using fastest_percent (including decimal percentages). Repeated visits are summed. Relative speed uses seconds minus hidden_seconds (clamped at zero), with page medians by device. Missing hidden time falls back to elapsed time; zero active time is excluded from relative speed. Reading and engagement retain elapsed seconds. Engagement uses centred OLS with an intercept; constant elapsed page times give an exact zero slope. Local hours use the time zone of start_time (UTC for character values), unless a local_start_hour column from [qc_setup()] is present. The mouse check works like relative speed: there is no universal number of movements, so each page is compared with its own median among respondents who used a mouse on it. Repeated visits are summed. A respondent's measure is the median, over their mouse pages, of their movements divided by the page median (pages whose median is zero are skipped). Pages with no mouse seen (touch screens) are left out, so phone and tablet respondents are never flagged by this check. Agents that drive a browser by script typically make a handful of straight movements per page, while people make dozens (Gordon, 2026, Prolific). The fast-first-click check works the same way on the time from page load to the first click, with page medians by device; the first visit to a page is used. People read before they answer; agents often click almost at once.</p>
     </div>
 
     <div class="section level2">
